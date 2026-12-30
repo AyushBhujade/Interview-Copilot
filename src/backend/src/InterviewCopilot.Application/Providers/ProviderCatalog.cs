@@ -35,6 +35,7 @@ public sealed class ProviderCatalog(IOptions<TranscriptionOptions> transcription
             Cloud(options, ProviderNames.Anthropic, "Anthropic (cloud, your key)"),
             Cloud(options, ProviderNames.OpenAi, "OpenAI (cloud, your key)"),
             Cloud(options, ProviderNames.Google, "Google Gemini (cloud, your key)"),
+            Cloud(options, ProviderNames.Groq, "Groq (cloud, your key)"),
         ];
     }
 

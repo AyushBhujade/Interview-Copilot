@@ -70,6 +70,7 @@ public static class DependencyInjection
         AddCloudLlm<AnthropicLlmProvider, AnthropicModelCatalog>(services, o => o.Anthropic.BaseUrl);
         AddCloudLlm<OpenAiLlmProvider, OpenAiModelCatalog>(services, o => o.OpenAi.BaseUrl);
         AddCloudLlm<GoogleLlmProvider, GoogleModelCatalog>(services, o => o.Google.BaseUrl);
+        AddCloudLlm<GroqLlmProvider, GroqModelCatalog>(services, o => o.Groq.BaseUrl);
 
         AddSpeechToText(services);
         return services;

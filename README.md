@@ -161,8 +161,12 @@ Deepgram gives lower latency and better speaker separation. To turn it on:
 ### AI model
 
 Ollama (local, free) is the default. You can switch in **Settings → AI provider**: any model you've
-pulled into Ollama, or a cloud model (Anthropic, OpenAI, Google) with **your own API key**. Cloud usage
+pulled into Ollama, or a cloud model (Anthropic, OpenAI, Google, Groq) with **your own API key**. Cloud usage
 is billed to you by that provider. Practice mode always uses Ollama in this version.
+
+To use Groq in the desktop app, select **Groq** under **Settings → AI provider**, save your API key,
+choose **Load models**, select a model, and click **Save**. Relevant conversation and document
+context is sent to Groq while it is selected. You can switch back to Ollama at any time.
 
 ## Privacy
 

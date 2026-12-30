@@ -43,7 +43,7 @@ Captured during the scaffold interview (2026-10-15).
 
 | ID | Requirement | Module |
 |----|-------------|--------|
-| FR-15 | Choose the STT provider (Whisper default; Deepgram selectable only when enabled in config) and the LLM provider/model (Ollama default; BYOK Anthropic/OpenAI/Google). | Providers, Settings |
+| FR-15 | Choose the STT provider (Whisper default; Deepgram selectable only when enabled in config) and the LLM provider/model (Ollama default; BYOK Anthropic/OpenAI/Google/Groq). | Providers, Settings |
 
 ## Future (Mode C — not in v1)
 

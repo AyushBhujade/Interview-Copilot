@@ -148,12 +148,15 @@ public class Wave3ContractTests
         await service.StartAsync(owner, created.Id, Ct);
         await service.SetSessionKeyAsync(owner, created.Id, "OpenAI", " k ", Ct);
         keys.TryGet(created.Id, "openai").Should().Be("k");
+        await service.SetSessionKeyAsync(owner, created.Id, "Groq", " groq-key ", Ct);
+        keys.TryGet(created.Id, "groq").Should().Be("groq-key");
 
         var stranger = () => service.SetSessionKeyAsync(Guid.NewGuid(), created.Id, "openai", "k", Ct);
         await stranger.Should().ThrowAsync<NotFoundException>();
 
         await service.EndAsync(owner, created.Id, Ct);
         keys.TryGet(created.Id, "openai").Should().BeNull();
+        keys.TryGet(created.Id, "groq").Should().BeNull();
     }
 
     [Theory]

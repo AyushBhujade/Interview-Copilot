@@ -7,7 +7,7 @@ using InterviewCopilot.Application.Providers;
 namespace InterviewCopilot.Infrastructure.Llm;
 
 /// <summary>OpenAI Chat Completions, streamed over SSE (BYOK, opt-in; #30).</summary>
-internal sealed class OpenAiLlmProvider(HttpClient http) : CloudLlmProviderBase(http)
+internal class OpenAiLlmProvider(HttpClient http) : CloudLlmProviderBase(http)
 {
     public override string Name => ProviderNames.OpenAi;
 
@@ -52,7 +52,7 @@ internal sealed class OpenAiLlmProvider(HttpClient http) : CloudLlmProviderBase(
 }
 
 /// <summary>OpenAI <c>GET v1/models</c> with the user's key. The API has no display names, so the id is used.</summary>
-internal sealed class OpenAiModelCatalog(HttpClient http) : CloudModelCatalogBase(http)
+internal class OpenAiModelCatalog(HttpClient http) : CloudModelCatalogBase(http)
 {
     public override string Provider => ProviderNames.OpenAi;
 
@@ -70,4 +70,18 @@ internal sealed class OpenAiModelCatalog(HttpClient http) : CloudModelCatalogBas
             .Select(item => Text(item, "id"))
             .Where(id => !string.IsNullOrWhiteSpace(id))
             .Select(id => new CloudModelInfo(id!, id!));
+}
+
+internal sealed class GroqLlmProvider(HttpClient http) : OpenAiLlmProvider(http)
+{
+    public override string Name => ProviderNames.Groq;
+
+    protected override string DisplayName => "Groq";
+}
+
+internal sealed class GroqModelCatalog(HttpClient http) : OpenAiModelCatalog(http)
+{
+    public override string Provider => ProviderNames.Groq;
+
+    protected override string DisplayName => "Groq";
 }

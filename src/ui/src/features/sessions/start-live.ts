@@ -3,7 +3,7 @@ import type { Platform } from '@/platform';
 import type { Session } from '@/types/api';
 
 /** Providers that take a BYOK key (mirrors the backend's ProviderNames.KeyedProviders). */
-const KEYED_PROVIDERS = new Set(['deepgram', 'anthropic', 'openai', 'google']);
+const KEYED_PROVIDERS = new Set(['deepgram', 'anthropic', 'openai', 'google', 'groq']);
 
 /**
  * Takes a session live and starts audio capture. Shared by the session page and the meeting prompt

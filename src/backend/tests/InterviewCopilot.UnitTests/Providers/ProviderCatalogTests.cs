@@ -57,12 +57,13 @@ public class ProviderCatalogTests
 
         var llm = catalog.LlmProviders();
 
-        llm.Select(p => p.Name).Should().Equal(ProviderNames.Ollama, ProviderNames.Anthropic, ProviderNames.OpenAi, ProviderNames.Google);
+        llm.Select(p => p.Name).Should().Equal(ProviderNames.Ollama, ProviderNames.Anthropic, ProviderNames.OpenAi, ProviderNames.Google, "groq");
         llm.Select(p => p.DisplayName).Should().Equal(
             "Ollama (local, free)",
             "Anthropic (cloud, your key)",
             "OpenAI (cloud, your key)",
-            "Google Gemini (cloud, your key)");
+            "Google Gemini (cloud, your key)",
+            "Groq (cloud, your key)");
         llm.Where(p => p.IsDefault).Should().ContainSingle().Which.Name.Should().Be(ProviderNames.OpenAi);
     }
 

@@ -82,6 +82,17 @@ describe('startLiveSession', () => {
     expect(keysSent().map((c) => c.url.split('/keys/')[1])).toEqual(['anthropic', 'deepgram']);
   });
 
+  it('hands the Groq key to the live session', async () => {
+    const { api, platform, keysSent } = setup({ llmProvider: 'groq' });
+    vi.spyOn(platform, 'getApiKey').mockResolvedValue('groq-key');
+
+    await startLiveSession(api, platform, 's1');
+
+    expect(keysSent()).toEqual([
+      { url: 'http://api.test/api/sessions/s1/keys/groq', method: 'PUT', body: JSON.stringify({ key: 'groq-key' }) },
+    ]);
+  });
+
   it('uses the configured defaults when nothing is chosen, and skips local providers', async () => {
     const { api, platform, keysSent } = setup({ defaultLlmProvider: 'google', defaultSpeechToTextProvider: 'whisper' });
     const getApiKey = vi.spyOn(platform, 'getApiKey').mockResolvedValue('k');

@@ -8,10 +8,11 @@ public static class ProviderNames
     public const string Anthropic = "anthropic";
     public const string OpenAi = "openai";
     public const string Google = "google";
+    public const string Groq = "groq";
 
     /// <summary>Cloud providers whose BYOK key may be handed to a live session (#30, #20).</summary>
     public static readonly IReadOnlySet<string> KeyedProviders =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Deepgram, Anthropic, OpenAi, Google };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Deepgram, Anthropic, OpenAi, Google, Groq };
 }
 
 /// <summary>Bound from the "Transcription" config section.</summary>
@@ -70,6 +71,8 @@ public sealed class LlmOptions
     public OpenAiOptions OpenAi { get; set; } = new();
 
     public GoogleOptions Google { get; set; } = new();
+
+    public GroqOptions Groq { get; set; } = new();
 }
 
 public sealed class OllamaOptions
@@ -93,4 +96,10 @@ public sealed class OpenAiOptions
 public sealed class GoogleOptions
 {
     public Uri BaseUrl { get; set; } = new("https://generativelanguage.googleapis.com/");
+}
+
+/// <summary>Groq's OpenAI-compatible endpoint.</summary>
+public sealed class GroqOptions
+{
+    public Uri BaseUrl { get; set; } = new("https://api.groq.com/openai/");
 }

@@ -48,6 +48,21 @@ public class CloudModelCatalogTests
     }
 
     [Fact]
+    public async Task Should_ListGroqModels_UsingTheGroqEndpoint()
+    {
+        var key = NewKey();
+        var handler = Json("""{"data":[{"id":"model-b"},{"id":"model-a"},{"object":"model"}]}""");
+        var catalog = new GroqModelCatalog(new HttpClient(handler) { BaseAddress = new Uri("https://models.test/openai/") });
+
+        var models = await catalog.ListAsync(key, Ct);
+
+        catalog.Provider.Should().Be("groq");
+        models.Should().Equal(new CloudModelInfo("model-a", "model-a"), new CloudModelInfo("model-b", "model-b"));
+        handler.LastRequest!.RequestUri!.AbsolutePath.Should().Be("/openai/v1/models");
+        handler.LastRequest.Headers.Authorization!.Parameter.Should().Be(key);
+    }
+
+    [Fact]
     public async Task Should_ListGeminiModels_ThatCanGenerateContent()
     {
         var key = NewKey();
@@ -75,12 +90,13 @@ public class CloudModelCatalogTests
         handler.LastRequest.RequestUri.ToString().Should().NotContain(key);
     }
 
-    public static TheoryData<string> Catalogs => new() { "anthropic", "openai", "google" };
+    public static TheoryData<string> Catalogs => new() { "anthropic", "openai", "google", "groq" };
 
     private static ICloudModelCatalog Build(string name, HttpMessageHandler handler) => name switch
     {
         "anthropic" => new AnthropicModelCatalog(Client(handler)),
         "openai" => new OpenAiModelCatalog(Client(handler)),
+        "groq" => new GroqModelCatalog(Client(handler)),
         _ => new GoogleModelCatalog(Client(handler)),
     };
 

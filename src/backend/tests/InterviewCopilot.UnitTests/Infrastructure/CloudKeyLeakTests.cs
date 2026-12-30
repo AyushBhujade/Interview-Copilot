@@ -56,9 +56,11 @@ public class CloudKeyLeakTests
     [InlineData("anthropic", HttpStatusCode.OK)]
     [InlineData("openai", HttpStatusCode.OK)]
     [InlineData("google", HttpStatusCode.OK)]
+    [InlineData("groq", HttpStatusCode.OK)]
     [InlineData("anthropic", HttpStatusCode.Unauthorized)]
     [InlineData("openai", HttpStatusCode.TooManyRequests)]
     [InlineData("google", HttpStatusCode.InternalServerError)]
+    [InlineData("groq", HttpStatusCode.TooManyRequests)]
     public async Task Should_NeverLogOrThrowTheKey(string provider, HttpStatusCode status)
     {
         var key = "sk-" + Guid.NewGuid().ToString("N");

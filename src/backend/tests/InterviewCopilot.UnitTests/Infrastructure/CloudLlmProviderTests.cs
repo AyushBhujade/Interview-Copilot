@@ -35,6 +35,8 @@ public class CloudLlmProviderTests
 
     private static OpenAiLlmProvider OpenAi(HttpMessageHandler handler) => new(Client(handler, "https://openai.test/"));
 
+    private static GroqLlmProvider Groq(HttpMessageHandler handler) => new(Client(handler, "https://groq.test/openai/"));
+
     private static GoogleLlmProvider Google(HttpMessageHandler handler) => new(Client(handler, "https://google.test/"));
 
     // ---- Anthropic ----
@@ -137,6 +139,24 @@ public class CloudLlmProviderTests
             .Should().Equal("system", "system", "user", "assistant", "user");
     }
 
+    [Fact]
+    public async Task Should_StreamGroqText_AndSendTheDocumentedRequest()
+    {
+        var key = NewKey();
+        var handler = new CloudFakeHandler(HttpStatusCode.OK, OpenAiSse);
+        var provider = Groq(handler);
+
+        var tokens = await CollectAsync(provider, Request(key));
+
+        tokens.Should().Equal("Hi", " there");
+        provider.Name.Should().Be("groq");
+        handler.LastRequest!.RequestUri!.AbsolutePath.Should().Be("/openai/v1/chat/completions");
+        handler.LastRequest.Headers.Authorization!.Parameter.Should().Be(key);
+        using var body = JsonDocument.Parse(handler.LastBody!);
+        body.RootElement.GetProperty("model").GetString().Should().Be("the-model");
+        body.RootElement.GetProperty("stream").GetBoolean().Should().BeTrue();
+    }
+
     // ---- Google ----
 
     private const string GoogleSse = """
@@ -186,12 +206,13 @@ public class CloudLlmProviderTests
 
     // ---- Shared behaviour ----
 
-    public static TheoryData<string> Providers => new() { "anthropic", "openai", "google" };
+    public static TheoryData<string> Providers => new() { "anthropic", "openai", "google", "groq" };
 
     private static ILlmProvider Build(string name, HttpMessageHandler handler) => name switch
     {
         "anthropic" => Anthropic(handler),
         "openai" => OpenAi(handler),
+        "groq" => Groq(handler),
         _ => Google(handler),
     };
 
@@ -199,6 +220,7 @@ public class CloudLlmProviderTests
     {
         "anthropic" => "Anthropic",
         "openai" => "OpenAI",
+        "groq" => "Groq",
         _ => "Google Gemini",
     };
 
@@ -291,7 +313,7 @@ public class CloudLlmProviderTests
         var stream = new BlockingStream(name switch
         {
             "anthropic" => "data: {\"type\":\"content_block_delta\",\"delta\":{\"text\":\"first\"}}\n\n",
-            "openai" => "data: {\"choices\":[{\"delta\":{\"content\":\"first\"}}]}\n\n",
+            "openai" or "groq" => "data: {\"choices\":[{\"delta\":{\"content\":\"first\"}}]}\n\n",
             _ => "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"first\"}]}}]}\n\n",
         });
         var handler = new CloudFakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(stream) });

@@ -150,7 +150,7 @@ public sealed class CloudModelsApiTests : IClassFixture<ApiFactory>
         var providers = await client.GetFromJsonAsync<JsonElement>("/api/providers", Json, Ct);
         var llm = providers.GetProperty("llm").EnumerateArray().ToList();
 
-        llm.Select(p => p.GetProperty("name").GetString()).Should().Equal("ollama", "anthropic", "openai", "google");
+        llm.Select(p => p.GetProperty("name").GetString()).Should().Equal("ollama", "anthropic", "openai", "google", "groq");
         llm.Single(p => p.GetProperty("name").GetString() == "ollama").GetProperty("isDefault").GetBoolean().Should().BeTrue();
         foreach (var cloud in llm.Skip(1))
         {
@@ -162,10 +162,11 @@ public sealed class CloudModelsApiTests : IClassFixture<ApiFactory>
         llm[1].GetProperty("displayName").GetString().Should().Be("Anthropic (cloud, your key)");
         llm[2].GetProperty("displayName").GetString().Should().Be("OpenAI (cloud, your key)");
         llm[3].GetProperty("displayName").GetString().Should().Be("Google Gemini (cloud, your key)");
+        llm[4].GetProperty("displayName").GetString().Should().Be("Groq (cloud, your key)");
 
         using var scope = _factory.Services.CreateScope();
         scope.ServiceProvider.GetServices<ICloudModelCatalog>().Select(c => c.Provider)
-            .Should().BeEquivalentTo("anthropic", "openai", "google");
+            .Should().BeEquivalentTo("anthropic", "openai", "google", "groq");
     }
 
     [Fact]
@@ -173,12 +174,12 @@ public sealed class CloudModelsApiTests : IClassFixture<ApiFactory>
     {
         var client = await SignedInAsync(_factory, "cloud-choice");
 
-        var put = await client.PutAsJsonAsync("/api/preferences/llm", new { Provider = "openai", Model = "gpt-x" }, Ct);
+        var put = await client.PutAsJsonAsync("/api/preferences/llm", new { Provider = "groq", Model = "test-model" }, Ct);
 
         put.StatusCode.Should().Be(HttpStatusCode.OK);
         var saved = await put.Content.ReadFromJsonAsync<JsonElement>(Json, Ct);
-        saved.GetProperty("llmProvider").GetString().Should().Be("openai");
-        saved.GetProperty("llmModel").GetString().Should().Be("gpt-x");
+        saved.GetProperty("llmProvider").GetString().Should().Be("groq");
+        saved.GetProperty("llmModel").GetString().Should().Be("test-model");
         saved.GetProperty("defaultLlmProvider").GetString().Should().Be("ollama");
     }
 
